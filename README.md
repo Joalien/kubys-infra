@@ -47,7 +47,7 @@ setup-cert.sh        # bootstrap idempotent Let's Encrypt + Infomaniak
 
 | Cible | Effet |
 |---|---|
-| `make setup` | Crée le user `gateway` sur le Pi + Docker + SSH keys. SSH en `SETUP_USER` (sudoer, défaut = `$(whoami)`). |
+| `make setup` | Crée le user `gateway` sur le Pi + Docker + SSH keys. |
 | `make cert` | Install certbot venv + plugin Infomaniak, request/renew cert, installe systemd timer. Idempotent. |
 | `make deploy` | scp + `compose up -d` + `nginx -t && nginx -s reload`. Le `-t` skip le reload si la conf est invalide. |
 | `make logs` / `status` / `stop` / `restart` | Wrappers `docker compose`. |
@@ -57,9 +57,10 @@ setup-cert.sh        # bootstrap idempotent Let's Encrypt + Infomaniak
 ```bash
 # 1. Token API Infomaniak (scope "Domain") :
 #    https://manager.infomaniak.com/v3/<account>/api/tokens
-ssh gateway@kubys.fr "sudo mkdir -p /etc/letsencrypt && \
-  echo 'dns_infomaniak_token = TON_TOKEN' | sudo tee /etc/letsencrypt/infomaniak.ini && \
-  sudo chmod 600 /etc/letsencrypt/infomaniak.ini"
+# Depuis un compte sudoer sur le Pi (gateway n'a pas sudo) :
+sudo mkdir -p /etc/letsencrypt
+echo 'dns_infomaniak_token = TON_TOKEN' | sudo tee /etc/letsencrypt/infomaniak.ini
+sudo chmod 600 /etc/letsencrypt/infomaniak.ini
 
 # 2. Bootstrap (ordre important — nginx.conf référence les certs en dur,
 #    deploy avant cert = restart loop) :
@@ -74,11 +75,12 @@ Le `certbot-renew.timer` (systemd, installé par `make cert`) tourne 2× par jou
 renouvelle si <30j, et déclenche le deploy hook `nginx -s reload` sur succès.
 Rien à faire.
 
-Pour forcer ou debug :
+Pour debug, depuis un compte sudoer sur le Pi :
+
 ```bash
-ssh gateway@kubys.fr "sudo certbot renew --dry-run"        # valide la chaîne
-ssh gateway@kubys.fr "sudo certbot renew --force-renewal"  # ⚠ rate limit 5/semaine
-ssh gateway@kubys.fr "systemctl list-timers certbot-renew.timer"
+systemctl list-timers certbot-renew.timer
+sudo certbot renew --dry-run                  # valide la chaîne
+sudo certbot renew --force-renewal            # ⚠ rate limit 5/semaine
 ```
 
 ## Ajouter un domaine

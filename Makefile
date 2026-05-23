@@ -1,7 +1,7 @@
 REMOTE_HOST   = kubys.fr
 REMOTE_USER   = gateway
 REMOTE_DIR    = /home/gateway/gateway
-SETUP_USER   ?= $(shell whoami)
+SETUP_USER   ?= josquin
 # Cert wildcard *.kubys.fr (+ apex kubys.fr) → un seul cert couvre tous les
 # sous-domaines actuels et futurs. Override possible : make cert DOMAIN=autre.tld
 DOMAIN       ?= kubys.fr

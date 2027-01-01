@@ -21,6 +21,7 @@ routage par `Host` header. Cert wildcard `*.kubys.fr` + apex via Let's Encrypt
        kubys.fr          → :8080
        staging.kubys.fr  → :8081
        gpl.kubys.fr      → :8082
+       leek.kubys.fr     → :8083
 ```
 
 ## Routes
@@ -30,8 +31,9 @@ routage par `Host` header. Cert wildcard `*.kubys.fr` + apex via Let's Encrypt
 | `kubys.fr` | `localhost:8080` |
 | `staging.kubys.fr` | `localhost:8081` |
 | `gpl.kubys.fr` | `localhost:8082` |
+| `leek.kubys.fr` | `localhost:8083` |
 
-HTTP redirigé en 301 vers HTTPS pour les 3.
+HTTP redirigé en 301 vers HTTPS pour les 4.
 
 ## Fichiers
 
